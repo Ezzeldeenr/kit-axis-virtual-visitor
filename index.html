@@ -73,7 +73,6 @@ function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.ge
 function buildInterior(id,meeting=false){clearGroup(interior);const b=buildings.find(x=>x.id===id)||buildings[1];const roomW=13,roomD=10;
 box(interior,roomW,.35,roomD,mats.floor,0,-.2,0);
 box(interior,roomW,.35,.3,mats.wall,0,3.2,-roomD/2);
-box(interior,.3,3.2,roomD,-0+0,0,0,0); // replaced below
 box(interior,.3,3.2,roomD,mats.wall,-roomW/2,1.4,0);box(interior,.3,3.2,roomD,mats.wall,roomW/2,1.4,0);
 box(interior,roomW,.35,.3,mats.wall,0,1.4,roomD/2);
 for(let x=-4.5;x<=4.5;x+=1.5){box(interior,1.15,1.6,.12,mats.glass,x,2.05,-roomD/2+.2);box(interior,.06,1.7,.16,mats.trim,x-.62,2.05,-roomD/2+.2)}
