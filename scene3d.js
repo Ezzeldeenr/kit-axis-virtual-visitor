@@ -1,5 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
+try {
+
 const host = document.querySelector('.scene, .floor-wrap');
 if (!host) throw new Error('3D scene host not found');
 const departmentView = host.classList.contains('floor-wrap');
@@ -159,3 +161,14 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();console.warn('
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);animatePeople(clock.getElapsedTime());renderer.render(scene,camera);}
 frame();
+
+} catch (error) {
+ console.error('KIT AXIS 3D scene failed after startup; restoring the built-in headquarters view.', error);
+ const failedHost = document.querySelector('.scene, .floor-wrap');
+ if (failedHost) {
+  failedHost.classList.remove('is-3d');
+  failedHost.querySelectorAll('.hq-canvas').forEach(node => node.remove());
+  const fallbackSvg = failedHost.querySelector('svg');
+  if (fallbackSvg) fallbackSvg.style.display = '';
+ }
+}
