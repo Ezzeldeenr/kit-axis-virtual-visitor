@@ -20,7 +20,7 @@ if (-not (Test-Path ".env")) {
     $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
     $rng.GetBytes($buffer)
     $rng.Dispose()
-    return ([Convert]::ToHexString($buffer).ToLowerInvariant())
+    return (([BitConverter]::ToString($buffer).Replace("-", "").ToLowerInvariant()))
   }
   $db = New-Secret
   $jwt = New-Secret
