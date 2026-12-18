@@ -84,3 +84,10 @@ CREATE INDEX IF NOT EXISTS idx_tasks_assignee_status ON tasks(assignee_id,status
 CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status);
 CREATE INDEX IF NOT EXISTS idx_approvals_status ON approvals(status);
 CREATE INDEX IF NOT EXISTS idx_audit_created_at ON audit_logs(created_at DESC);
+
+-- Employee registry fields (safe to apply to existing installations).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS job_title varchar(100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS manager_name varchar(160);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS employment_status varchar(30) NOT NULL DEFAULT 'ACTIVE'
+  CHECK (employment_status IN ('ACTIVE','LEAVE','SUSPENDED','ENDED'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS joined_at date;
