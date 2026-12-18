@@ -89,8 +89,9 @@ const info={
  operations:["العمليات والدعم · Operations & Support","تنظيم التشغيل، التوثيق، متابعة الدعم، وإدارة إجراءات التسليم."]
 };
 const modal=document.getElementById('modal');
-function openDept(key){if(info[key])location.href='campus.html?dept='+encodeURIComponent(key)}
+function openDept(key){if(info[key]){document.getElementById('modalTitle').textContent=info[key][0];document.getElementById('modalText').textContent=info[key][1]+' — هذا القسم جزء من الهيكل الافتراضي الموثق، وليس دليلاً على وجود موظفين أو وكلاء AI نشطين.';modal.classList.add('open');document.querySelectorAll('.room').forEach(r=>r.classList.remove('selected'));const room=document.querySelector('[data-dept="'+key+'"] .room');if(room)room.classList.add('selected')}}
 document.querySelectorAll('[data-dept]').forEach(el=>el.addEventListener('click',()=>openDept(el.dataset.dept)));
+const initialDept=new URLSearchParams(location.search).get('dept');if(initialDept)openDept(initialDept);
 document.getElementById('close').addEventListener('click',()=>modal.classList.remove('open'));
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
 document.getElementById('showDepartments').addEventListener('click',()=>location.href='index.html');
