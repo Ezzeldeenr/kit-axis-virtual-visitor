@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: kit-axis-core-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kitaxis_core
+      POSTGRES_USER: kitaxis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your shell}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - kit_axis_core_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kitaxis -d kitaxis_core"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  kit_axis_core_data:
