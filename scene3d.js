@@ -56,7 +56,8 @@ function box(parent, size, position, material, cast=true) {
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),material); mesh.position.set(...position); mesh.castShadow=cast; mesh.receiveShadow=true; parent.add(mesh); return mesh;
 }
 function label(text, x, z) {
- if (departmentView) return;\n const c=document.createElement('canvas'); c.width=512; c.height=96; const ctx=c.getContext('2d');
+ if (departmentView) return;
+ const c=document.createElement('canvas'); c.width=512; c.height=96; const ctx=c.getContext('2d');
  ctx.fillStyle='rgba(5,17,29,.88)'; ctx.strokeStyle='#e2b65e'; ctx.lineWidth=5; ctx.roundRect(4,4,504,88,18); ctx.fill(); ctx.stroke();
  ctx.fillStyle='#ffe0a0'; ctx.font='bold 34px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(text,256,49);
  const texture=new THREE.CanvasTexture(c); texture.colorSpace=THREE.SRGBColorSpace;
