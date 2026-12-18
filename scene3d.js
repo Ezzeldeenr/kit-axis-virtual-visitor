@@ -1,8 +1,10 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-const host = document.querySelector('.scene');
+const host = document.querySelector('.scene, .floor-wrap');
 if (!host) throw new Error('3D scene host not found');
+const departmentView = host.classList.contains('floor-wrap');
 host.classList.add('is-3d');
+if (departmentView) { host.style.position='relative'; host.style.height='min(68vh,620px)'; host.style.minHeight='390px'; const oldSvg=host.querySelector('svg'); if(oldSvg) oldSvg.style.display='none'; }
 const canvas = document.createElement('canvas');
 canvas.className = 'hq-canvas';
 canvas.setAttribute('aria-label', 'مقر KIT AXIS ثلاثي الأبعاد تفاعلي');
@@ -22,6 +24,9 @@ scene.fog = new THREE.Fog('#081827', 28, 58);
 const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
 const target = new THREE.Vector3(0, 0, 0);
 let radius = 27, azimuth = Math.PI / 4, elevation = .78;
+const requestedDept = new URLSearchParams(location.search).get('dept');
+const focusByDept = {engineering:[-7,-4],meeting:[0,-4],design:[7,-4],product:[-7,4],leadership:[0,4],qa:[7,4],operations:[0,0]};
+if (departmentView && focusByDept[requestedDept]) { target.set(focusByDept[requestedDept][0],0,focusByDept[requestedDept][1]); radius=14; elevation=.88; }
 function placeCamera() {
   camera.position.set(target.x + radius * Math.sin(azimuth) * Math.cos(elevation), target.y + radius * Math.sin(elevation), target.z + radius * Math.cos(azimuth) * Math.cos(elevation));
   camera.lookAt(target);
@@ -51,7 +56,7 @@ function box(parent, size, position, material, cast=true) {
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),material); mesh.position.set(...position); mesh.castShadow=cast; mesh.receiveShadow=true; parent.add(mesh); return mesh;
 }
 function label(text, x, z) {
- const c=document.createElement('canvas'); c.width=512; c.height=96; const ctx=c.getContext('2d');
+ if (departmentView) return;\n const c=document.createElement('canvas'); c.width=512; c.height=96; const ctx=c.getContext('2d');
  ctx.fillStyle='rgba(5,17,29,.88)'; ctx.strokeStyle='#e2b65e'; ctx.lineWidth=5; ctx.roundRect(4,4,504,88,18); ctx.fill(); ctx.stroke();
  ctx.fillStyle='#ffe0a0'; ctx.font='bold 34px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(text,256,49);
  const texture=new THREE.CanvasTexture(c); texture.colorSpace=THREE.SRGBColorSpace;
