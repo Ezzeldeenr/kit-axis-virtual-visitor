@@ -159,16 +159,59 @@ else window.addEventListener('resize',resize,{passive:true});
 resize();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();console.warn('KIT AXIS 3D graphics context was lost. Reload the page to restore it.');},{passive:false});
 const clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);animatePeople(clock.getElapsedTime());renderer.render(scene,camera);}
-frame();
+let firstFrameRendered=false;
+let stopped=false;
+const diagnostic=document.createElement('div');
+diagnostic.setAttribute('role','status');
+diagnostic.style.cssText='position:absolute;z-index:20;top:12px;left:12px;right:12px;max-width:560px;margin:auto;padding:9px 12px;border:1px solid #d7a64f;border-radius:10px;background:#071522ee;color:#ffe0a0;font:12px/1.6 Tahoma,Arial,sans-serif;text-align:center;direction:rtl;pointer-events:none';
+diagnostic.textContent='جارٍ تشغيل مشهد المقر ثلاثي الأبعاد…';
+host.appendChild(diagnostic);
+function restoreFallback(error, phase) {
+ if (stopped) return;
+ stopped=true;
+ console.error('KIT AXIS 3D render failure ('+phase+'):',error);
+ diagnostic.textContent='تعذر عرض المشهد ثلاثي الأبعاد: '+(error?.message || String(error));
+ diagnostic.style.color='#ffd0c8';
+ diagnostic.style.borderColor='#d46b5e';
+ canvas.remove();
+ host.classList.remove('is-3d');
+ if (departmentView) { const oldSvg=host.querySelector('svg'); if(oldSvg) oldSvg.style.display=''; }
+}
+function frame(){
+ if(stopped || !renderer.getContext()) return;
+ try {
+  animatePeople(clock.getElapsedTime());
+  renderer.render(scene,camera);
+  if(!firstFrameRendered) {
+   firstFrameRendered=true;
+   diagnostic.remove();
+   console.info('KIT AXIS 3D: first WebGL frame rendered', {width:canvas.width,height:canvas.height,renderer:renderer.info.render});
+  }
+  requestAnimationFrame(frame);
+ } catch(error) {
+  restoreFallback(error,'animation/render loop');
+ }
+}
+try {
+ const gl=renderer.getContext();
+ if(!gl || gl.isContextLost()) throw new Error('WebGL context unavailable or lost');
+ if(host.clientWidth<2 || host.clientHeight<2) throw new Error('3D host has zero size: '+host.clientWidth+'×'+host.clientHeight);
+ frame();
+} catch(error) {
+ restoreFallback(error,'first frame');
+}
 
 } catch (error) {
- console.error('KIT AXIS 3D scene failed after startup; restoring the built-in headquarters view.', error);
+ console.error('KIT AXIS 3D scene failed during startup; restoring the built-in headquarters view.', error);
  const failedHost = document.querySelector('.scene, .floor-wrap');
  if (failedHost) {
   failedHost.classList.remove('is-3d');
   failedHost.querySelectorAll('.hq-canvas').forEach(node => node.remove());
   const fallbackSvg = failedHost.querySelector('svg');
   if (fallbackSvg) fallbackSvg.style.display = '';
+  const diagnostic=document.createElement('div');
+  diagnostic.textContent='تعذر تشغيل 3D: '+(error?.message || String(error));
+  diagnostic.style.cssText='position:absolute;z-index:20;top:12px;left:12px;right:12px;padding:9px;background:#071522ee;color:#ffd0c8;border:1px solid #d46b5e;border-radius:10px;font:12px Tahoma;text-align:center;direction:rtl';
+  failedHost.appendChild(diagnostic);
  }
 }
