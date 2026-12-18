@@ -21,6 +21,9 @@ footer{display:none}.modal{position:fixed;inset:0;background:#020810bb;z-index:3
 @media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:62px 1fr}header{padding:0 14px}.brand strong{font-size:15px}.logo{width:39px;height:39px;font-size:25px}.head-right .date{display:none}aside{display:none}main{padding:16px 13px 90px}.welcome h1{font-size:19px}.content{grid-template-columns:1fr}.right-col{grid-template-columns:1fr 1fr}.panel{padding:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:11px 12px}.stat strong{font-size:22px}.floor-wrap{padding:5px}.floor-card .card-head{padding:12px}.floor .room-title{font-size:16px}.floor .room-sub{font-size:10px}.map-foot{font-size:9px}footer{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:15;background:#071321f2;border-top:1px solid #2a4054;padding:8px 5px calc(8px + env(safe-area-inset-bottom));justify-content:space-around;backdrop-filter:blur(12px)}footer button{border:0;background:transparent;color:#9eb0c0;font-size:10px;display:grid;gap:3px;justify-items:center;padding:4px 7px}footer button b{font-size:18px;color:var(--gold)}footer button.active{color:#ffe0a0}}
 @media(max-width:420px){.head-right{gap:7px}.profile{padding-inline-start:8px}.profile .who{display:none}.welcome{align-items:flex-start;flex-direction:column;gap:9px}.right-col{grid-template-columns:1fr}.floor .room-title{font-size:18px}.floor .room-sub{font-size:11px}.map-foot{flex-direction:column}.stats{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.floor-wrap.is-3d{position:relative;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at center,#1a3b50,#071321 80%)}
+.hq-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.hq-canvas:active{cursor:grabbing}
 </style></head>
 <body>
 <div class="app">
@@ -96,4 +99,5 @@ document.getElementById('close').addEventListener('click',()=>modal.classList.re
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
 document.getElementById('showDepartments').addEventListener('click',()=>location.href='index.html');
 document.querySelectorAll('.nav,footer button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav,footer button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}));
-</script></body></html>
+</script><script type="module" src="scene3d.js"></script>
+</body></html>
