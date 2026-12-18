@@ -37,7 +37,7 @@ app.patch('/api/users/:id',auth,allow('CEO'),asyncRoute(async(req,res)=>{
  const v=z.object({fullName:z.string().min(2).max(160).optional(),email:z.string().email().max(254).optional(),department:z.string().max(80).nullable().optional(),employeeCode:z.string().max(40).nullable().optional(),jobTitle:z.string().max(100).nullable().optional(),managerName:z.string().max(160).nullable().optional(),employmentStatus:z.enum(['ACTIVE','LEAVE','SUSPENDED','ENDED']).optional(),joinedAt:z.string().date().nullable().optional(),isActive:z.boolean().optional()}).strict().safeParse(req.body);
  if(!v.success)return fail(res,400,'Invalid employee update');
  const map={fullName:'full_name',email:'email',department:'department',employeeCode:'employee_code',jobTitle:'job_title',managerName:'manager_name',employmentStatus:'employment_status',joinedAt:'joined_at',isActive:'is_active'};
- const keys=Object.keys(v.data);if(!keys.length)return fail(res,400,'No changes supplied');
+ const keys=Object.keys(v.data);if(!keys.length)return fail(res,400,'No changes supplied');if(req.params.id===req.user.id&&v.data.isActive===false)return fail(res,400,'You cannot deactivate your own CEO account');
  const sets=keys.map((k,i)=>map[k]+'=
  projects:{table:'projects',roles:['CEO','CTO','COO','MANAGER'],fields:{name:['name','text'],product:['product','text'],description:['description','text'],status:['status','enum'],priority:['priority','enum'],dueDate:['due_date','date'],ownerId:['owner_id','uuid']}},
  tasks:{table:'tasks',roles:['CEO','CTO','COO','MANAGER','EMPLOYEE'],fields:{projectId:['project_id','uuid'],title:['title','text'],description:['description','text'],assigneeId:['assignee_id','uuid'],status:['status','enum'],priority:['priority','enum'],dueDate:['due_date','date']}},
