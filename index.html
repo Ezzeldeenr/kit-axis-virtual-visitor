@@ -30,8 +30,8 @@ const canvas=document.querySelector('#world'),toast=document.querySelector('#toa
 const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2400)};
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#071522');scene.fog=new THREE.Fog('#071522',27,58);
-const camera=new THREE.PerspectiveCamera(34,1,.1,120);camera.position.set(0,34,8);
-scene.add(new THREE.HemisphereLight('#d9eaff','#26384a',2));const key=new THREE.DirectionalLight('#ffe1a4',3.2);key.position.set(-8,18,12);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-18;key.shadow.camera.right=18;key.shadow.camera.top=18;key.shadow.camera.bottom=-18;scene.add(key);const fill=new THREE.PointLight('#238ed0',35,35);fill.position.set(0,8,-5);scene.add(fill);
+const camera=new THREE.PerspectiveCamera(39,1,.1,140);camera.position.set(0,27,25);
+scene.add(new THREE.HemisphereLight('#d9eaff','#26384a',2.5));const key=new THREE.DirectionalLight('#ffe1a4',4.1);key.position.set(-8,18,12);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-18;key.shadow.camera.right=18;key.shadow.camera.top=18;key.shadow.camera.bottom=-18;scene.add(key);const fill=new THREE.PointLight('#238ed0',35,35);fill.position.set(0,8,-5);scene.add(fill);
 const mat=(c,metal=0,rough=.55,em=0)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough,emissive:c,emissiveIntensity:em});
 const M={floor:mat('#263b4c',.35,.42),dark:mat('#0b1b2a',.2,.45),gold:mat('#d6a54d',.72,.24,.32),goldGlow:mat('#ffca67',.4,.22,1.3),wood:mat('#865a39',.15,.55),screen:mat('#07517a',.35,.22,.7),chair:mat('#152b3e',.2,.42),leaf:mat('#2d986e',.05,.5),pot:mat('#a96d45'),black:mat('#091522',.2,.3)};
 const box=(w,h,d,m,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
@@ -48,12 +48,40 @@ function buildRoom(d){const g=new THREE.Group();g.position.set(d.x,0,d.z);scene.
 const glass=new THREE.MeshPhysicalMaterial({color:'#70b9d6',metalness:.2,roughness:.18,transparent:true,opacity:.19,transmission:.18});for(const [xx,zz,ww,dd] of [[0,-d.d/2,d.w,.08],[0,d.d/2,d.w,.08],[-d.w/2,0,.08,d.d],[d.w/2,0,.08,d.d]])box(ww,1.12,dd,glass,xx,.73,zz,g);
 if(['eng','design','product','qa'].includes(d.id)){for(let r=0;r<2;r++)for(let c=0;c<3;c++)desk(-d.w/2+1.25+c*2,-d.d/2+1.2+r*1.55)}if(d.id==='meet'){box(2.6,.18,1.05,M.wood,0,.78,0,g);for(let i=0;i<6;i++)cyl(.22,.35,M.chair,-1.5+(i%3)*1.5,.47,i<3?-1.05:1.05,g);box(1.2,.65,.07,M.screen,0,1.3,-.85,g)}if(d.id==='ops'){desk(-.9,.3);desk(.9,.3)}if(d.id==='lead'){box(2.2,.55,.55,M.gold,0,.45,0,g)}
 label(d.name,d.x,d.z);plant(d.x-d.w/2+.4,d.z-d.d/2+.35);plant(d.x+d.w/2-.4,d.z+d.d/2-.35)}
+
 departments.forEach(buildRoom);
+// Skyline enclosure: illuminated night-city towers behind the open office.
+const cityMat=mat('#10263a',.35,.5),winMats=['#e9b85e','#4b9ac0','#183e59'].map(c=>mat(c,.2,.25,.65));
+for(let side=0;side<2;side++)for(let i=0;i<13;i++){
+ const x=-13+i*2.15,z=side?-11.4:11.4,h=4.5+(i*7%6);
+ box(1.65,h,.55,cityMat,x,h/2-.1,z);
+ for(let row=0;row<Math.floor(h/.55);row++)for(let col=0;col<2;col++)
+  if((i*3+row+col)%4!==0)box(.34,.22,.035,winMats[(i+row+col)%3],x-.42+col*.72,.45+row*.52,z+(side?-.29:.29));
+}
+for(let side=0;side<2;side++)for(let i=0;i<8;i++){
+ const z=-9+i*2.5,x=side?-12.5:12.5,h=3.5+(i*5%5);
+ box(.55,h,1.9,cityMat,x,h/2,z);
+ for(let row=0;row<Math.floor(h/.6);row++)box(.035,.2,.32,winMats[(i+row)%3],x+(side?-.29:.29),.45+row*.55,z);
+}
+// Central reception and visitor lounge.
+const reception=cyl(1.45,.32,M.gold,0,.45,.45);reception.scale.set(1.35,1,0.72);
+cyl(1.22,.28,M.black,0,.72,.45).scale.set(1.35,1,.72);
+const deskTop=cyl(1.3,.1,M.wood,0,.9,.45);deskTop.scale.set(1.35,1,.72);
+const signCanvas=document.createElement('canvas');signCanvas.width=640;signCanvas.height=240;
+const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#071522';signCtx.fillRect(0,0,640,240);
+signCtx.strokeStyle='#d9ad5a';signCtx.lineWidth=8;signCtx.strokeRect(8,8,624,224);
+signCtx.fillStyle='#f1c76f';signCtx.font='bold 105px Arial';signCtx.textAlign='center';signCtx.fillText('K',320,125);
+signCtx.fillStyle='#fff';signCtx.font='bold 46px Arial';signCtx.fillText('KIT AXIS',320,190);
+const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(signCanvas)}));
+sign.scale.set(3.7,1.38,1);sign.position.set(0,3.2,-1.2);scene.add(sign);
+box(4.2,.22,1.5,M.chair,-2.4,.18,2.6);box(4.2,.22,1.5,M.chair,2.4,.18,2.6);
+cyl(.34,.08,M.gold,0,.28,2.6);cyl(.29,.08,M.wood,0,.34,2.6);
+for(let i=0;i<5;i++)plant(-9+i*4.5,-7.5);
 cyl(1.12,.12,M.gold,0,.12,0).scale.set(1.4,1,1.1);cyl(.9,.25,M.black,0,.3,0);const logo=document.createElement('canvas');logo.width=512;logo.height=256;const lc=logo.getContext('2d');lc.fillStyle='#071522';lc.fillRect(0,0,512,256);lc.fillStyle='#e8b95d';lc.font='bold 150px Arial';lc.textAlign='center';lc.fillText('K',256,150);lc.fillStyle='#fff';lc.font='bold 43px Arial';lc.fillText('KIT AXIS',256,215);const ls=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(logo)}));ls.scale.set(2.3,1.15,1);ls.position.set(0,2.3,0);scene.add(ls);
 const people=[],paths=[[[-1.8,0],[-1.8,-2.1],[-4.2,-2.1],[-4.2,-1.4],[-1.8,-1.4],[0,0],[2.3,0],[2.3,-2.1],[4.2,-2.1],[4.2,-1.4],[2.3,-1.4],[0,0]],[[1.5,0],[1.5,2.1],[4.1,2.1],[4.1,2.8],[1.5,2.8],[0,0],[-2.2,0],[-2.2,2.2],[-4.2,2.2],[-4.2,2.8],[-2.2,2.8],[0,0]],[[0,-1.2],[0,-3.8],[-2.4,-3.8],[-2.4,-4.6],[0,-4.6],[0,-1.2],[0,1.5],[0,4.2],[2.5,4.2],[2.5,4.8],[0,4.8]]];
 function addPerson(color,route,offset){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.48,4,8),mat(color,.15,.48)),head=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),mat('#d6a27e')),legs=[];body.position.y=.48;body.castShadow=true;g.add(body);head.position.y=.91;g.add(head);for(let i=0;i<2;i++){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.28,3,6),M.black);leg.position.set(i?-.09:.09,.15,0);g.add(leg);legs.push(leg)}box(.075,.1,.025,M.gold,0,.56,-.155,g);scene.add(g);people.push({g,legs,route,offset})}
-for(let i=0;i<24;i++)addPerson(['#254c70','#72523a','#245b4c','#39415f'][i%4],paths[i%3],i*1.13);
-const clock=new THREE.Clock();function updatePeople(t){people.forEach((p,i)=>{const r=p.route,lens=r.map((a,j)=>Math.hypot(r[(j+1)%r.length][0]-a[0],r[(j+1)%r.length][1]-a[1])),total=lens.reduce((a,b)=>a+b,0);let dist=((t*.62+p.offset)%total+total)%total,s=0;while(dist>lens[s]){dist-=lens[s];s++}const a=r[s],b=r[(s+1)%r.length],u=dist/lens[s];p.g.position.set(THREE.MathUtils.lerp(a[0],b[0],u),.06,THREE.MathUtils.lerp(a[1],b[1],u));p.g.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);p.legs[0].rotation.x=Math.sin(t*7+i)*.48;p.legs[1].rotation.x=-Math.sin(t*7+i)*.48})}
+for(let i=0;i<42;i++)addPerson(['#254c70','#72523a','#245b4c','#39415f'][i%4],paths[i%3],i*1.13);
+const clock=new THREE.Clock();function updatePeople(t){people.forEach((p,i)=>{const r=p.route,lens=r.map((a,j)=>Math.hypot(r[(j+1)%r.length][0]-a[0],r[(j+1)%r.length][1]-a[1])),total=lens.reduce((a,b)=>a+b,0);let dist=((t*.78+p.offset)%total+total)%total,s=0;while(dist>lens[s]){dist-=lens[s];s++}const a=r[s],b=r[(s+1)%r.length],u=dist/lens[s];p.g.position.set(THREE.MathUtils.lerp(a[0],b[0],u),.06,THREE.MathUtils.lerp(a[1],b[1],u));p.g.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);p.legs[0].rotation.x=Math.sin(t*8+i)*.58;p.legs[1].rotation.x=-Math.sin(t*8+i)*.58})}
 let target=new THREE.Vector3(),zoom=1,rot=0,tilt=0;function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=innerWidth<650?39:34;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
 let drag=false,lastX=0,lastY=0;canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;rot+=(e.clientX-lastX)*.004;tilt=THREE.MathUtils.clamp(tilt+(e.clientY-lastY)*.003,-.22,.3);lastX=e.clientX;lastY=e.clientY});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('wheel',e=>zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.001,.78,1.35));
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();updatePeople(t);const mobile=innerWidth<650,radius=(mobile?37:34)/zoom;camera.position.set(Math.sin(rot)*radius*.28,(mobile?36:33)+tilt*8,Math.cos(rot)*radius*.34+5);camera.lookAt(target);renderer.render(scene,camera)}animate();
