@@ -5,7 +5,7 @@ if (!host) throw new Error('3D scene host not found');
 const departmentView = host.classList.contains('floor-wrap');
 // Do not hide the existing CSS/SVG headquarters until WebGL has actually initialized.
 
-if (departmentView) { host.style.position='relative'; host.style.height='min(68vh,620px)'; host.style.minHeight='390px'; const oldSvg=host.querySelector('svg'); if(oldSvg) oldSvg.style.display='none'; }
+if (departmentView) { host.style.position='relative'; host.style.height='min(68vh,620px)'; host.style.minHeight='390px'; }
 const canvas = document.createElement('canvas');
 canvas.className = 'hq-canvas';
 canvas.setAttribute('aria-label', 'مقر KIT AXIS ثلاثي الأبعاد تفاعلي');
@@ -20,6 +20,7 @@ try {
  throw error;
 }
 host.classList.add('is-3d');
+if (departmentView) { const oldSvg=host.querySelector('svg'); if(oldSvg) oldSvg.style.display='none'; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
 renderer.shadowMap.enabled = !departmentView && (window.devicePixelRatio || 1) > 1;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
