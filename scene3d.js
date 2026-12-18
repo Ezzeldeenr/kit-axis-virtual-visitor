@@ -73,6 +73,7 @@ function label(text, x, z) {
  const texture=new THREE.CanvasTexture(c); texture.colorSpace=THREE.SRGBColorSpace;
  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture, transparent:true, depthTest:false}));
  sprite.position.set(x,2.35,z); sprite.scale.set(4.2,.8,1); scene.add(sprite);
+ return sprite;
 }
 function makeDesk(parent,x,z) {
  box(parent,[1.35,.16,.72],[x,.92,z],wood);
