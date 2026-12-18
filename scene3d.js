@@ -111,7 +111,7 @@ roomDefs.forEach(makeRoom);
 // central reception and connected walkways
 const hub= new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.8,.55,8),gold); hub.position.set(0,.38,0); hub.castShadow=true; scene.add(hub);
 const core= new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.48,8),mat('#182f42',.35,.28));core.position.set(0,.83,0);scene.add(core);
-const kText=label('KIT AXIS · HQ',0,0); kText.position.y=2.4; kText.scale.set(3.6,.7,1);
+const kText=label('KIT AXIS · HQ',0,0); if (kText) { kText.position.y=2.4; kText.scale.set(3.6,.7,1); }
 // Plants add visual warmth
 for(const [x,z] of [[-10,-7],[10,-7],[-10,7],[10,7]]) {
  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,.55,12),wood);pot.position.set(x,.27,z);scene.add(pot);
