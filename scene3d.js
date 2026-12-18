@@ -3,16 +3,26 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 const host = document.querySelector('.scene, .floor-wrap');
 if (!host) throw new Error('3D scene host not found');
 const departmentView = host.classList.contains('floor-wrap');
-host.classList.add('is-3d');
-if (departmentView) { host.style.position='relative'; host.style.height='min(68vh,620px)'; host.style.minHeight='390px'; const oldSvg=host.querySelector('svg'); if(oldSvg) oldSvg.style.display='none'; }
+// Do not hide the existing CSS/SVG headquarters until WebGL has actually initialized.
+
+if (departmentView) { host.style.position='relative'; host.style.height='min(68vh,620px)'; host.style.minHeight='390px'; }
 const canvas = document.createElement('canvas');
 canvas.className = 'hq-canvas';
 canvas.setAttribute('aria-label', 'مقر KIT AXIS ثلاثي الأبعاد تفاعلي');
 host.prepend(canvas);
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.7));
-renderer.shadowMap.enabled = true;
+let renderer;
+try {
+ renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 1.5, alpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false });
+} catch (error) {
+ console.error('KIT AXIS 3D unavailable; keeping the built-in headquarters view.', error);
+ canvas.remove();
+ throw error;
+}
+host.classList.add('is-3d');
+if (departmentView) { const oldSvg=host.querySelector('svg'); if(oldSvg) oldSvg.style.display='none'; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+renderer.shadowMap.enabled = !departmentView && (window.devicePixelRatio || 1) > 1;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -140,8 +150,11 @@ canvas.addEventListener('pointerdown',e=>{down=true;dragged=false;lastX=e.client
 canvas.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>3)dragged=true;azimuth-=dx*.006;elevation=THREE.MathUtils.clamp(elevation+dy*.004,.28,1.15);lastX=e.clientX;lastY=e.clientY;placeCamera();});
 canvas.addEventListener('pointerup',()=>{down=false;setTimeout(()=>dragged=false,0);});
 canvas.addEventListener('wheel',e=>{e.preventDefault();radius=THREE.MathUtils.clamp(radius+e.deltaY*.018,17,38);placeCamera();},{passive:false});
-const resize=()=>{const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
-new ResizeObserver(resize).observe(host);resize();
+const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+if ('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
+else window.addEventListener('resize',resize,{passive:true});
+resize();
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();console.warn('KIT AXIS 3D graphics context was lost. Reload the page to restore it.');},{passive:false});
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);animatePeople(clock.getElapsedTime());renderer.render(scene,camera);}
 frame();
